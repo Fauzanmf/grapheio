@@ -3,6 +3,7 @@ import { useState, type ReactNode } from "react";
 import { TOWER, type Agen, type AgenTampil, type InputAgen, type Keadaan, type OutputAgen, type Usulan } from "../bersama/tipe.ts";
 import { baris, jam, ke, keteranganAgen, NAMA_STATUS, namaAgen, panggil, statusAgen, useAksi } from "./api.ts";
 import { pilihGaya, Potret } from "./orang.tsx";
+import { PilihRuangan } from "./Ruangan.tsx";
 
 const ALAT_WEB = "pencarian web";
 
@@ -210,6 +211,7 @@ export function DetailAgen({ k, id }: { k: Keadaan; id: string }) {
       {!u && a.agen?.status === "belum_terhubung" && (
         <p className="catat">Agen ini belum menerima apa pun. Hubungkan dengan agen lain di <a href="#/graph">Graph</a> agar bisa bekerja.</p>
       )}
+      {id !== TOWER && <PilihRuangan k={k} id={id} />}
       {id === TOWER && <p>Atasan tertinggi kantor. Menerima permintaanmu, menyusun rencana untuk disetujui, memantau laporan semua agen, dan memvalidasi hasil jika graph mengarah kepadanya.</p>}
       {!u && a.agen && <Definisi a={a.agen} />}
 

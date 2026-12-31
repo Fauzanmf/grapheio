@@ -1,0 +1,11 @@
+[
+  {
+    "id": "tim-qa",
+    "nama": "Tim QA",
+    "agen": [
+      "analis-aplikasi",
+      "pemeriksa-cakupan",
+      "penulis-test-case"
+    ]
+  }
+]

@@ -2,7 +2,7 @@
 // pose dan wajahnya menunjukkan status. Geraknya animasi CSS, jadi tidak ada yang dihitung saat diam.
 import { memo } from "react";
 import type { StatusKerja } from "../bersama/tipe.ts";
-import { A, B, Balok, P, urutkan, WARNA, type Ukuran } from "./iso.tsx";
+import { A, B, Balok, K as TURUN, P, urutkan, WARNA, type Ukuran } from "./iso.tsx";
 
 /** Arah hadap: ke kiri bawah, kanan bawah, kanan atas, kiri atas. */
 export type Arah = "y" | "x" | "-y" | "-x";
@@ -11,7 +11,7 @@ type Kotak = [u: number, v: number, z: number, lu: number, lv: number, t: number
 interface Bagian extends Ukuran { isi: { u: Ukuran; w: string }[]; kelas?: string; sendi?: [number, number]; muka?: boolean }
 
 interface Gaya { kulit: string; baju: string; celana: string; atas: Kotak[] }
-const N = WARNA.navy, C = "#7a4a2f", H = "#2b2a3d", PT = WARNA.putih, BR = WARNA.dasar, O = WARNA.oranye, TS = WARNA.toska, J2 = "#d9692a";
+const N = WARNA.navy, C = "#7a4a2f", H = "var(--rambut)", GARIS_WAJAH = "#1a2145", PT = WARNA.putih, BR = WARNA.dasar, O = WARNA.oranye, TS = WARNA.toska, J2 = "#d9692a";
 const rambut = (w: string): Kotak[] => [[-0.45, -0.4, 1.9, 0.9, 0.8, 0.16, w], [-0.45, -0.5, 1.4, 0.9, 0.1, 0.66, w], [-0.43, 0.39, 1.74, 0.5, 0.06, 0.2, w]];
 const GAYA: Gaya[] = [
   { kulit: "#f6cfab", baju: BR, celana: N, atas: rambut(C) },
@@ -31,14 +31,14 @@ const GAYA_TOWER: Gaya = {
 
 const MULUT = {
   senyum: <path d="M-.11 .47Q0 .6 .11 .47" />, datar: <path d="M-.08 .52H.08" />, sedih: <path d="M-.1 .57Q0 .45 .1 .57" />,
-  bulat: <ellipse cx="0" cy=".53" rx=".055" ry=".065" fill={N} stroke="none" />,
+  bulat: <ellipse cx="0" cy=".53" rx=".055" ry=".065" fill={GARIS_WAJAH} stroke="none" />,
 };
 
 function Wajah({ arah, mulut }: { arah: "x" | "y"; mulut: keyof typeof MULUT }) {
   const c = arah === "y" ? 1 : -1, [e, f] = arah === "y" ? P(0, 0.385, 1.9) : P(0.385, 0, 1.9);
   return (
-    <g transform={`matrix(${c * A},${A / 2},0,${B},${e},${f})`} fill="none" stroke={N} strokeWidth=".05" strokeLinecap="round">
-      <g className="mata" fill={N} stroke="none"><ellipse cx="-.19" cy=".33" rx=".058" ry=".095" /><ellipse cx=".19" cy=".33" rx=".058" ry=".095" /></g>
+    <g transform={`matrix(${c * A},${TURUN},0,${B},${e},${f})`} fill="none" stroke={GARIS_WAJAH} strokeWidth=".05" strokeLinecap="round">
+      <g className="mata" fill={GARIS_WAJAH} stroke="none"><ellipse cx="-.19" cy=".33" rx=".058" ry=".095" /><ellipse cx=".19" cy=".33" rx=".058" ry=".095" /></g>
       {MULUT[mulut]}
     </g>
   );

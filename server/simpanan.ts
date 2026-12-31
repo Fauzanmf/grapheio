@@ -2,8 +2,9 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { agenTerhubung, periksa } from "../bersama/periksa.ts";
+import { rapikan } from "../bersama/ruangan.ts";
 import { tulisSkill } from "../bersama/skill.ts";
-import { POLA_ID, TOWER, type Agen, type AgenTampil, type Catatan, type Graph, type GraphTampil, type Letak, type Model, type Usulan } from "../bersama/tipe.ts";
+import { POLA_ID, TOWER, type Agen, type AgenTampil, type Catatan, type Graph, type GraphTampil, type Letak, type Model, type Ruangan, type Usulan } from "../bersama/tipe.ts";
 
 export const KANTOR = resolve(process.env.KANTOR_DIR ?? join(import.meta.dirname, "../kantor"));
 const jalur = (...x: string[]) => join(KANTOR, ...x);
@@ -58,7 +59,10 @@ export function simpanAgen(a: Agen) {
   tulisJson(jalur("agen", idSah(a.id), "definisi.json"), a);
   tulis(jalur("agen", a.id, "SKILL.md"), tulisSkill(a));
 }
-export const hapusAgen = (id: string) => rmSync(jalur("agen", idSah(id)), { recursive: true, force: true });
+export function hapusAgen(id: string) {
+  rmSync(jalur("agen", idSah(id)), { recursive: true, force: true });
+  if (existsSync(jalur("ruangan.json"))) simpanRuangan(ruangan());
+}
 
 export function semuaAgen(): AgenTampil[] {
   return folder("agen").filter((id) => POLA_ID.test(id))
@@ -66,6 +70,11 @@ export function semuaAgen(): AgenTampil[] {
     .filter((a) => a.bawaan || a.agen || a.usulan);
 }
 export const agenJadi = () => semuaAgen().flatMap((a) => a.agen ? [a.agen] : []);
+
+// Ruangan di Denah. Berkasnya bisa disunting langsung, jadi isinya dirapikan setiap kali dibaca.
+
+export const ruangan = (agen = semuaAgen()) => rapikan(bacaJson<Ruangan[]>(jalur("ruangan.json"), []), agen.map((a) => a.id));
+export const simpanRuangan = (r: Ruangan[]) => tulisJson(jalur("ruangan.json"), r);
 
 // Graph
 

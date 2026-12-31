@@ -7,7 +7,8 @@ import { tmpdir } from "node:os";
 import { basename, extname, join, normalize } from "node:path";
 import { promisify } from "node:util";
 import { periksa } from "../bersama/periksa.ts";
-import { jadiId, type Catatan, type Graph, type Keadaan, type Letak, type Model, type Peristiwa } from "../bersama/tipe.ts";
+import { NAMA_RUANGAN_MAKS, pindahkan } from "../bersama/ruangan.ts";
+import { jadiId, TOWER, type Catatan, type Graph, type Keadaan, type Letak, type Model, type Peristiwa } from "../bersama/tipe.ts";
 import * as agen from "./agen.ts";
 import * as pekerjaan from "./pekerjaan.ts";
 import * as simpanan from "./simpanan.ts";
@@ -29,8 +30,9 @@ const berubah = () => siarkan({ jenis: "berubah" });
 
 function keadaan(): Keadaan {
   const { model, larangan, warna } = simpanan.setelan();
+  const semua = simpanan.semuaAgen();
   return {
-    agen: simpanan.semuaAgen(), graph: simpanan.semuaGraph(), pekerjaan: pekerjaan.tampil(), catatan: simpanan.catatan(),
+    agen: semua, ruangan: simpanan.ruangan(semua), graph: simpanan.semuaGraph(), pekerjaan: pekerjaan.tampil(), catatan: simpanan.catatan(),
     laranganKantor: larangan, aturan: simpanan.aturan(), model, warna,
   };
 }
@@ -92,6 +94,40 @@ pasang("POST", "agen/:id/setujui", ({ id, isi }) => agen.setujui(id, isi.asumsi 
 pasang("POST", "agen/:id/aktif", ({ id, isi }) => agen.aktifkan(id, !!isi.aktif));
 pasang("DELETE", "agen/:id/usulan", ({ id }) => agen.buangUsulan(id));
 pasang("DELETE", "agen/:id", ({ id }) => agen.hapus(id));
+
+function namaRuangan(x: unknown): string {
+  const nama = String(x ?? "").replace(/\s+/g, " ").trim();
+  if (!nama) throw new Tolak("Beri nama ruangan ini.");
+  if (nama.length > NAMA_RUANGAN_MAKS) throw new Tolak(`Nama ruangan paling panjang ${NAMA_RUANGAN_MAKS} huruf.`);
+  return nama;
+}
+function agenRuangan(x: unknown): string[] {
+  const ada = new Set(simpanan.semuaAgen().map((a) => a.id));
+  if (!Array.isArray(x) || x.some((a) => !ada.has(a))) throw new Tolak("Agen itu tidak ditemukan.");
+  if (x.includes(TOWER)) throw new Tolak("Archon punya tempat sendiri dan tidak bisa dipindahkan.");
+  return x;
+}
+function daftarRuangan(id: string) {
+  const r = simpanan.ruangan();
+  if (!r.some((x) => x.id === id)) throw new Tolak("Ruangan itu tidak ditemukan.");
+  return r;
+}
+pasang("POST", "ruangan", ({ isi }) => {
+  const r = simpanan.ruangan(), nama = namaRuangan(isi.nama), agen = agenRuangan(isi.agen ?? []), id = jadiId(nama, r.map((x) => x.id));
+  simpanan.simpanRuangan(pindahkan([...r, { id, nama, agen: [] }], agen, id));
+  return { id };
+});
+pasang("PUT", "ruangan/:id", ({ id, isi }) => {
+  let r = daftarRuangan(id);
+  if (isi.nama !== undefined) { const nama = namaRuangan(isi.nama); r = r.map((x) => x.id === id ? { ...x, nama } : x); }
+  if (isi.agen !== undefined) r = pindahkan(r.map((x) => x.id === id ? { ...x, agen: [] } : x), agenRuangan(isi.agen), id);
+  simpanan.simpanRuangan(r);
+});
+pasang("DELETE", "ruangan/:id", ({ id }) => simpanan.simpanRuangan(daftarRuangan(id).filter((x) => x.id !== id)));
+pasang("PUT", "agen/:id/ruangan", ({ id, isi }) => {
+  const agen = agenRuangan([id]), tujuan = isi.ruangan || null;
+  simpanan.simpanRuangan(pindahkan(tujuan ? daftarRuangan(tujuan) : simpanan.ruangan(), agen, tujuan));
+});
 
 pasang("POST", "graph", ({ isi }) => {
   const nama = String(isi.nama ?? "").trim();

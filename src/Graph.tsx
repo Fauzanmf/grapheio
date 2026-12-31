@@ -264,7 +264,7 @@ function Editor({ k, awal }: { k: Keadaan; awal: GraphTampil }) {
               return false;
             }}
             className="light" deleteKeyCode={["Delete", "Backspace", "x"]} selectionKeyCode={null} multiSelectionKeyCode={null}>
-            <Background variant={BackgroundVariant.Dots} gap={24} size={1.4} color="#c9cfea" />
+            <Background variant={BackgroundVariant.Dots} gap={24} size={1.4} color="var(--titik-kanvas)" />
             <Controls showInteractive={false} position="bottom-left" />
           </ReactFlow>
           <div className="graf-alat">

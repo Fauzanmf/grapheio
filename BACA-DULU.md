@@ -8,11 +8,11 @@ Butuh Node 23.6 atau lebih baru, dan perintah `claude` yang sudah masuk akun. Se
 
 | Folder | Isi |
 |---|---|
-| `kantor/` | Semua data kantor sebagai berkas biasa: aturan, agen, graph, catatan, dan pekerjaan |
+| `kantor/` | Semua data kantor sebagai berkas biasa: aturan, agen, ruangan (`ruangan.json`), graph, catatan, dan pekerjaan |
 | `bersama/` | Pemeriksaan graph, penjalan graph, dan penulis SKILL.md. Dipakai server dan halaman |
 | `server/` | Server lokal dan panggilan ke Claude |
-| `src/` | Halaman: denah isometrik 2D (`Dunia.tsx`, `orang.tsx`, `iso.tsx`), editor graph, form, dan pekerjaan |
-| `tes/` | Uji penjalan graph. Jalankan dengan `npm test` |
+| `src/` | Halaman: denah isometrik 2D (`Dunia.tsx`, `tata.ts`, `muat.ts`, `kamera.ts`, `tema.ts`, `orang.tsx`, `iso.tsx`), editor graph, form, dan pekerjaan |
+| `tes/` | Uji penjalan graph dan tata letak ruangan. Jalankan dengan `npm test` |
 
 ## Yang perlu diketahui
 
