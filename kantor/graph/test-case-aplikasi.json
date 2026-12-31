@@ -1,0 +1,137 @@
+{
+  "id": "test-case-aplikasi",
+  "nama": "Test case aplikasi",
+  "tujuan": "Menghasilkan test case yang siap dijalankan dari bahan tentang aplikasi.",
+  "input": [
+    "bahan aplikasi"
+  ],
+  "node": [
+    {
+      "id": "masuk",
+      "jenis": "masuk"
+    },
+    {
+      "id": "analis",
+      "jenis": "agen",
+      "agen": "analis-aplikasi"
+    },
+    {
+      "id": "penulis",
+      "jenis": "agen",
+      "agen": "penulis-test-case"
+    },
+    {
+      "id": "pemeriksa",
+      "jenis": "agen",
+      "agen": "pemeriksa-cakupan"
+    },
+    {
+      "id": "tower",
+      "jenis": "agen",
+      "agen": "control-tower",
+      "peran": "Validasi kecocokan dengan permintaan awal."
+    },
+    {
+      "id": "keluar",
+      "jenis": "keluar"
+    }
+  ],
+  "sambungan": [
+    {
+      "id": "s1",
+      "nama": "bahan aplikasi",
+      "dari": "masuk",
+      "ke": "analis",
+      "pesan": "Pelajari aplikasi ini dan susun daftar perilakunya.",
+      "bawaan": [
+        "bahan aplikasi"
+      ]
+    },
+    {
+      "id": "s2",
+      "nama": "teruskan",
+      "dari": "analis",
+      "ke": "penulis",
+      "pesan": "Tulis test case untuk setiap perilaku.",
+      "bawaan": [
+        "daftar perilaku"
+      ]
+    },
+    {
+      "id": "s3",
+      "nama": "minta diperiksa",
+      "dari": "penulis",
+      "ke": "pemeriksa",
+      "pesan": "Periksa cakupan test case terhadap daftar perilaku.",
+      "bawaan": [
+        "test case",
+        "daftar perilaku"
+      ],
+      "syarat": "Test case selesai ditulis."
+    },
+    {
+      "id": "s4",
+      "nama": "minta penjelasan",
+      "dari": "penulis",
+      "ke": "analis",
+      "pesan": "Jawab pertanyaan ini dan perbarui daftar perilaku.",
+      "bawaan": [
+        "pertanyaan penulis"
+      ],
+      "syarat": "Ada perilaku yang tidak bisa diuji karena tidak jelas.",
+      "putaran_maks": 2
+    },
+    {
+      "id": "s5",
+      "nama": "kembalikan sebagai revisi",
+      "dari": "pemeriksa",
+      "ke": "penulis",
+      "pesan": "Perbaiki test case sesuai temuan.",
+      "bawaan": [
+        "temuan",
+        "test case",
+        "daftar perilaku"
+      ],
+      "syarat": "Ada temuan.",
+      "putaran_maks": 2
+    },
+    {
+      "id": "s6",
+      "nama": "minta validasi",
+      "dari": "pemeriksa",
+      "ke": "tower",
+      "pesan": "Pastikan test case sesuai dengan permintaan awal.",
+      "bawaan": [
+        "test case",
+        "temuan",
+        "daftar perilaku"
+      ],
+      "syarat": "Tidak ada temuan."
+    },
+    {
+      "id": "s7",
+      "nama": "kembalikan karena tidak sesuai",
+      "dari": "tower",
+      "ke": "penulis",
+      "pesan": "Sesuaikan test case dengan permintaan awal.",
+      "bawaan": [
+        "keputusan validasi",
+        "test case",
+        "daftar perilaku"
+      ],
+      "syarat": "Keputusan Archon: kembalikan.",
+      "putaran_maks": 2
+    },
+    {
+      "id": "s8",
+      "nama": "serahkan",
+      "dari": "tower",
+      "ke": "keluar",
+      "pesan": "Serahkan test case kepada pengguna.",
+      "bawaan": [
+        "test case"
+      ],
+      "syarat": "Keputusan Archon: lolos."
+    }
+  ]
+}

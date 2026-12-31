@@ -1,0 +1,36 @@
+{
+  "id": "analis-aplikasi",
+  "nama": "Analis aplikasi",
+  "deskripsi": "Memahami aplikasi dari bahan yang diberikan dan menyusun daftar perilaku yang harus diuji.",
+  "input": [
+    {
+      "nama": "bahan aplikasi",
+      "bentuk": "teks, dokumen, atau tangkapan layar",
+      "wajib": true
+    },
+    {
+      "nama": "pertanyaan penulis",
+      "bentuk": "teks",
+      "wajib": false
+    }
+  ],
+  "pekerjaan": [
+    "Catat fitur, peran pengguna, aturan, dan batas nilai yang tertulis di bahan.",
+    "Pisahkan yang tertulis dari yang disimpulkan.",
+    "Beri nomor pada setiap perilaku yang harus diuji."
+  ],
+  "output": [
+    {
+      "nama": "daftar perilaku",
+      "bentuk": "tabel",
+      "selesai_jika": [
+        "Setiap perilaku bernomor dan menyebut sumbernya.",
+        "Hal yang tidak jelas ditandai."
+      ]
+    }
+  ],
+  "alat": [],
+  "larangan": [],
+  "asumsi": [],
+  "status": "aktif"
+}

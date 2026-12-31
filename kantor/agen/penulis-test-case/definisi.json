@@ -1,0 +1,43 @@
+{
+  "id": "penulis-test-case",
+  "nama": "Penulis test case",
+  "deskripsi": "Menulis test case dari daftar perilaku aplikasi.",
+  "input": [
+    {
+      "nama": "daftar perilaku",
+      "bentuk": "tabel",
+      "wajib": true
+    },
+    {
+      "nama": "temuan",
+      "bentuk": "teks",
+      "wajib": false
+    }
+  ],
+  "pekerjaan": [
+    "Tulis kasus normal, gagal, dan batas untuk setiap perilaku.",
+    "Sertakan prasyarat, langkah, data uji, dan hasil yang diharapkan.",
+    "Jika menerima temuan, perbaiki hanya bagian yang disebut."
+  ],
+  "output": [
+    {
+      "nama": "test case",
+      "bentuk": "spreadsheet",
+      "selesai_jika": [
+        "Setiap test case menunjuk ke nomor perilaku.",
+        "Setiap langkah dapat dijalankan tanpa penjelasan tambahan."
+      ]
+    },
+    {
+      "nama": "pertanyaan penulis",
+      "bentuk": "teks",
+      "selesai_jika": [
+        "Menyebut nomor perilaku dan hal yang tidak jelas."
+      ]
+    }
+  ],
+  "alat": [],
+  "larangan": [],
+  "asumsi": [],
+  "status": "aktif"
+}

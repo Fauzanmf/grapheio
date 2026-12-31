@@ -1,0 +1,14 @@
+node_modules
+dist
+kantor/pekerjaan
+*.tmp
+.DS_Store
+
+# Data pakai sehari-hari, hanya untuk komputer ini
+kantor/setelan.json
+kantor/catatan-perbaikan.json
+kantor/agen/*/usulan.json
+kantor/graph/*.draf.json
+kantor/graph/graph-baru*.json
+gambar/contoh-*.png
+gambar/grapheio.png

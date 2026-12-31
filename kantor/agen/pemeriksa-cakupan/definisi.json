@@ -1,0 +1,34 @@
+{
+  "id": "pemeriksa-cakupan",
+  "nama": "Pemeriksa cakupan",
+  "deskripsi": "Memeriksa apakah test case mencakup semua perilaku aplikasi.",
+  "input": [
+    {
+      "nama": "test case",
+      "bentuk": "spreadsheet",
+      "wajib": true
+    },
+    {
+      "nama": "daftar perilaku",
+      "bentuk": "tabel",
+      "wajib": true
+    }
+  ],
+  "pekerjaan": [
+    "Cocokkan setiap perilaku dengan test case.",
+    "Cari kasus gagal dan batas yang hilang, duplikat, dan hasil yang tidak bisa diperiksa."
+  ],
+  "output": [
+    {
+      "nama": "temuan",
+      "bentuk": "teks",
+      "selesai_jika": [
+        "Setiap temuan menyebut lokasi, masalah, dan perbaikannya, atau menyatakan tidak ada temuan."
+      ]
+    }
+  ],
+  "alat": [],
+  "larangan": [],
+  "asumsi": [],
+  "status": "aktif"
+}

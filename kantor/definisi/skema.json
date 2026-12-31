@@ -1,0 +1,339 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Definisi kantor",
+  "type": "object",
+  "properties": {
+    "agen": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/agen"
+      },
+      "minItems": 0
+    },
+    "graph": {
+      "$ref": "#/$defs/graph"
+    }
+  },
+  "required": [
+    "agen",
+    "graph"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "agen": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "nama": {
+          "type": "string",
+          "minLength": 1
+        },
+        "deskripsi": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "input": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "nama": {
+                "type": "string",
+                "minLength": 1
+              },
+              "bentuk": {
+                "type": "string",
+                "minLength": 1
+              },
+              "wajib": {
+                "type": "boolean"
+              },
+              "contoh": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "nama",
+              "bentuk",
+              "wajib"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "pekerjaan": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "output": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "nama": {
+                "type": "string",
+                "minLength": 1
+              },
+              "bentuk": {
+                "type": "string",
+                "minLength": 1
+              },
+              "selesai_jika": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              },
+              "tindakan_tambahan": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 0
+              }
+            },
+            "required": [
+              "nama",
+              "bentuk",
+              "selesai_jika"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "alat": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "larangan": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "asumsi": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "status": {
+          "enum": [
+            "draf",
+            "perlu_jawaban",
+            "menunggu_persetujuan",
+            "belum_terhubung",
+            "aktif",
+            "nonaktif"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "nama",
+        "deskripsi",
+        "input",
+        "pekerjaan",
+        "output",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "node": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "jenis": {
+          "enum": [
+            "masuk",
+            "agen",
+            "keluar"
+          ]
+        },
+        "agen": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "peran": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mulai_saat": {
+          "enum": [
+            "semua",
+            "salah_satu"
+          ],
+          "default": "semua"
+        }
+      },
+      "required": [
+        "id",
+        "jenis"
+      ],
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "jenis": {
+            "const": "agen"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "agen"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "agen"
+          ]
+        }
+      }
+    },
+    "sambungan": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "nama": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dari": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "ke": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "pesan": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bawaan": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "sebagai": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "syarat": {
+          "type": "string",
+          "minLength": 1
+        },
+        "putaran_maks": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 2
+        }
+      },
+      "required": [
+        "id",
+        "nama",
+        "dari",
+        "ke",
+        "pesan",
+        "bawaan"
+      ],
+      "additionalProperties": false
+    },
+    "graph": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "nama": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tujuan": {
+          "type": "string",
+          "minLength": 1
+        },
+        "input": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "larangan": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "node": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/node"
+          },
+          "minItems": 3
+        },
+        "sambungan": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sambungan"
+          },
+          "minItems": 2
+        }
+      },
+      "required": [
+        "id",
+        "nama",
+        "tujuan",
+        "input",
+        "node",
+        "sambungan"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
