@@ -160,6 +160,8 @@ export interface Keadaan {
   model: Model;
   /** Warna dasar tampilan, #rrggbb. */
   warna: string;
+  /** Kantor ini memakai kunci dari .env. */
+  berkunci: boolean;
 }
 
 export type Peristiwa =

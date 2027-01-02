@@ -5,12 +5,13 @@ import { TOWER, type Keadaan, type StatusKerja } from "../bersama/tipe.ts";
 import { DetailAgen, FormAgen } from "./Agen.tsx";
 import { HalamanAturan, PilihTampilan } from "./Aturan.tsx";
 import { DuniaKantor, TitikStatus, type KendaliDunia, type Penghuni, type Tepi } from "./Dunia.tsx";
+import { LayarKunci } from "./Kunci.tsx";
 import { pakaiWarna } from "./tema.ts";
 import { pilihGaya, Potret } from "./orang.tsx";
 import "./gaya.css";
 import { DaftarPekerjaan, DetailPekerjaan, KotakTugas, Pelacakan } from "./Pekerjaan.tsx";
 import { DetailRuangan, FormRuangan } from "./Ruangan.tsx";
-import { butuhKamu, ke, keteranganAgen, NAMA_STATUS, NAMA_TAHAP, statusAgen, urutNode, useJalur, useKeadaan, usePesan } from "./api.ts";
+import { butuhKamu, ke, keteranganAgen, NAMA_STATUS, NAMA_TAHAP, statusAgen, urutNode, useJalur, panggil, useAksi, useKeadaan, usePesan } from "./api.ts";
 
 const HalamanGraph = lazy(() => import("./Graph.tsx"));
 
@@ -59,9 +60,10 @@ function useLebar() {
 
 function Aplikasi() {
   const dunia = useRef<KendaliDunia>(null);
-  const { k, putus } = useKeadaan((p) => dunia.current?.serah(p.dari, p.ke));
+  const { k, putus, terkunci } = useKeadaan((p) => dunia.current?.serah(p.dari, p.ke));
   const [bagian = "", id] = useJalur();
   const pesan = usePesan();
+  const [mengunci, aksiKunci] = useAksi();
   const [luas, setLuas] = useState(false);
   const lebar = useLebar();
 
@@ -85,6 +87,7 @@ function Aplikasi() {
     return { penghuni };
   }, [k]);
 
+  if (terkunci) return <LayarKunci />;
   if (!k || !isi) return <p className="memuat">{putus ? "Server Grapheio tidak menjawab. Buka lagi lewat Buka Kantor.command." : "Membuka Grapheio"}</p>;
 
   const perlu = k.pekerjaan.filter(butuhKamu).length;
@@ -113,6 +116,7 @@ function Aplikasi() {
         <span className="sambungan" data-putus={putus || undefined}>{putus ? "Terputus" : "Tersambung"}</span>
         <button className="tepi tombol-warna" popoverTarget="pilih-warna"><span className="contoh-warna" />Tampilan</button>
         <div id="pilih-warna" className="kartu" popover="auto"><PilihTampilan warna={k.warna} /></div>
+        {k.berkunci && <button className="tepi tombol-kunci" disabled={mengunci} onClick={() => aksiKunci(async () => { await panggil("DELETE", "kunci"); location.reload(); })}>Kunci</button>}
         {halaman === "kantor" && !panel && <a className="tombol" href="#/agen-baru">Tambah agen</a>}
       </header>
 

@@ -12,3 +12,8 @@ kantor/graph/*.draf.json
 kantor/graph/graph-baru*.json
 gambar/contoh-*.png
 gambar/grapheio.png
+
+# Kunci kantor
+.env
+.env.*
+!.env.example

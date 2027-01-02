@@ -10,6 +10,7 @@ import { periksa } from "../bersama/periksa.ts";
 import { NAMA_RUANGAN_MAKS, pindahkan } from "../bersama/ruangan.ts";
 import { jadiId, TOWER, type Catatan, type Graph, type Keadaan, type Letak, type Model, type Peristiwa } from "../bersama/tipe.ts";
 import * as agen from "./agen.ts";
+import { bacaKunci, pasangKunci } from "./kunci.ts";
 import * as pekerjaan from "./pekerjaan.ts";
 import * as simpanan from "./simpanan.ts";
 import { Tolak } from "./simpanan.ts";
@@ -18,6 +19,7 @@ const PORT = Number(process.env.PORT ?? 4700);
 const DEV = process.argv.includes("--dev");
 const AKAR = join(import.meta.dirname, "..");
 const DIST = join(AKAR, "dist");
+const kunci = pasangKunci(bacaKunci(join(AKAR, ".env")), PORT);
 const BATAS_UNGGAH = 25 * 1024 * 1024;
 const TERBACA = new Set([".txt", ".md", ".csv", ".tsv", ".json", ".yaml", ".yml", ".xml", ".html", ".log", ".sql", ".ts", ".tsx", ".js", ".jsx", ".py", ".php", ".cs", ".java", ".go", ".rb", ".css", ".pdf", ".png", ".jpg", ".jpeg", ".gif", ".webp"]);
 const DOKUMEN = new Set([".docx", ".doc", ".rtf", ".odt"]);
@@ -33,7 +35,7 @@ function keadaan(): Keadaan {
   const semua = simpanan.semuaAgen();
   return {
     agen: semua, ruangan: simpanan.ruangan(semua), graph: simpanan.semuaGraph(), pekerjaan: pekerjaan.tampil(), catatan: simpanan.catatan(),
-    laranganKantor: larangan, aturan: simpanan.aturan(), model, warna,
+    laranganKantor: larangan, aturan: simpanan.aturan(), model, warna, berkunci: kunci.aktif,
   };
 }
 
@@ -187,6 +189,19 @@ const server = createServer(async (req, res) => {
     const sah = [`localhost:${PORT}`, `127.0.0.1:${PORT}`];
     if (!sah.includes(req.headers.host ?? "") || (req.headers.origin && !sah.includes(req.headers.origin.replace(/^http:\/\//, "")))) return kirim(403, { galat: "Ditolak." });
 
+    if (url.pathname === "/api/kunci" && req.method === "POST") {
+      res.setHeader("set-cookie", kunci.masuk(JSON.parse((await badan(req)).toString() || "{}")?.kunci));
+      return kirim(200, {});
+    }
+    if (url.pathname.startsWith("/api/") && !kunci.sah(req.headers.cookie)) return kirim(401, { galat: "Kantor terkunci." });
+    if (url.pathname === "/api/kunci" && req.method === "DELETE") {
+      res.setHeader("set-cookie", kunci.keluar());
+      kirim(200, {});
+      // Semua halaman menyambung ulang, jadi tab lain di peramban ini ikut terkunci.
+      for (const r of pendengar) r.end();
+      return;
+    }
+
     if (url.pathname === "/api/peristiwa") {
       res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-cache" });
       res.write(": halo\n\n");
@@ -239,4 +254,7 @@ server.on("error", (e: NodeJS.ErrnoException) => {
   console.error(e.code === "EADDRINUSE" ? `Port ${PORT} sudah dipakai. Mungkin kantor sudah terbuka: http://localhost:${PORT}` : e);
   process.exit(1);
 });
-server.listen(PORT, "127.0.0.1", () => console.log(`Grapheio terbuka di http://localhost:${PORT}`));
+server.listen(PORT, "127.0.0.1", () => {
+  console.log(`Grapheio terbuka di http://localhost:${PORT}`);
+  if (!kunci.aktif) console.log("Kantor tidak dikunci. Isi GRAPHEIO_KUNCI di .env untuk menguncinya.");
+});
