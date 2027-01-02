@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { TOWER, type AgenTampil, type Graph, type Keadaan, type NodeGraph, type PekerjaanTampil, type Peristiwa, type StatusKerja } from "../bersama/tipe.ts";
 
+export class Terkunci extends Error {}
+
 export async function panggil<T = unknown>(cara: "GET" | "POST" | "PUT" | "DELETE", jalur: string, isi?: unknown): Promise<T> {
   const mentah = isi instanceof Blob;
   let r: Response;
@@ -11,6 +13,7 @@ export async function panggil<T = unknown>(cara: "GET" | "POST" | "PUT" | "DELET
     });
   } catch { throw new Error("Server kantor tidak menjawab. Pastikan jendela Terminal kantor masih terbuka."); }
   const j = await r.json().catch(() => ({}));
+  if (r.status === 401) throw new Terkunci(j.galat);
   if (!r.ok) throw new Error(j.galat ?? "Ada kesalahan di server kantor.");
   return j as T;
 }
@@ -43,6 +46,7 @@ export function useAksi(): [boolean, (f: () => Promise<unknown>) => Promise<bool
 export function useKeadaan(saatSerah: (p: Extract<Peristiwa, { jenis: "serah" }>) => void) {
   const [k, setK] = useState<Keadaan | null>(null);
   const [putus, setPutus] = useState(false);
+  const [terkunci, setTerkunci] = useState(false);
   const serah = useRef(saatSerah);
   serah.current = saatSerah;
   useEffect(() => {
@@ -53,13 +57,14 @@ export function useKeadaan(saatSerah: (p: Extract<Peristiwa, { jenis: "serah" }>
       do {
         lagi = false;
         try { const baru = await panggil<Keadaan>("GET", "keadaan"); if (hidup) { setK(baru); setPutus(false); } }
-        catch { if (hidup) setPutus(true); }
+        catch (e) { if (hidup) { if (e instanceof Terkunci) setTerkunci(true); else setPutus(true); } }
       } while (lagi && hidup);
       ambil = false;
     };
     const s = new EventSource("/api/peristiwa");
     s.onopen = segarkan;
-    s.onerror = () => setPutus(true);
+    // Sambungan yang ditolak tidak dicoba lagi oleh peramban. Periksa apakah kantornya terkunci.
+    s.onerror = () => { setPutus(true); if (s.readyState === EventSource.CLOSED) void segarkan(); };
     s.onmessage = (e) => {
       const p = JSON.parse(e.data) as Peristiwa;
       if (p.jenis === "serah") serah.current(p); else void segarkan();
@@ -67,7 +72,7 @@ export function useKeadaan(saatSerah: (p: Extract<Peristiwa, { jenis: "serah" }>
     void segarkan();
     return () => { hidup = false; s.close(); };
   }, []);
-  return { k, putus };
+  return { k, putus, terkunci };
 }
 
 export const NAMA_STATUS: Record<StatusKerja, string> = {

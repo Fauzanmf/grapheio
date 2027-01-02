@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Catatan, Keadaan, Model } from "../bersama/tipe.ts";
 import { namaAgen, panggil, useAksi } from "./api.ts";
-import { pakaiWarna, WARNA_AWAL } from "./iso.tsx";
+import { pakaiWarna, pilihMode, useMode, WARNA_AWAL, type Mode } from "./tema.ts";
 
 const MODEL: Record<Model, string> = {
   haiku: "Haiku, paling cepat dan paling hemat kuota",
@@ -12,9 +12,11 @@ const MODEL: Record<Model, string> = {
 
 const PILIHAN: [string, string][] = [["Biru", WARNA_AWAL], ["Toska", "#0f9a8a"], ["Hijau", "#2f9e4f"], ["Oranye", "#ea7317"], ["Merah", "#dc3f4d"], ["Merah muda", "#dd4f97"], ["Ungu", "#7b52d9"], ["Abu tua", "#4a5268"]];
 
-/** Warna langsung terlihat saat dipilih, lalu disimpan setelah berhenti digeser. */
-export function PilihWarna({ warna }: { warna: string }) {
-  const [w, setW] = useState(warna);
+const MODE: [Mode, string][] = [["sistem", "Ikuti sistem"], ["terang", "Terang"], ["gelap", "Gelap"]];
+
+/** Mode terang atau gelap, dan warna dasar. Warna langsung terlihat saat dipilih, lalu disimpan setelah berhenti digeser. */
+export function PilihTampilan({ warna }: { warna: string }) {
+  const [w, setW] = useState(warna), mode = useMode();
   const [, jalankan] = useAksi();
   const tunda = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => setW(warna), [warna]);
@@ -26,6 +28,8 @@ export function PilihWarna({ warna }: { warna: string }) {
   };
   return (
     <div className="pilih-warna">
+      <b>Mode</b>
+      <div className="saklar" role="group" aria-label="Mode">{MODE.map(([m, nama]) => <button type="button" key={m} aria-pressed={mode === m} onClick={() => pilihMode(m)}>{nama}</button>)}</div>
       <b>Warna dasar</b>
       <div className="deret-warna">{PILIHAN.map(([nama, x]) => <button type="button" key={x} style={{ background: x }} title={nama} aria-label={nama} aria-pressed={w === x} onClick={() => pilih(x)} />)}</div>
       <label>Warna lain <input type="color" value={w} onChange={(e) => pilih(e.target.value)} /></label>
@@ -69,7 +73,7 @@ export function HalamanAturan({ k }: { k: Keadaan }) {
       </section>
       <section>
         <h2>Tampilan</h2>
-        <PilihWarna warna={k.warna} />
+        <PilihTampilan warna={k.warna} />
       </section>
       <section>
         <h2>Model Claude</h2>

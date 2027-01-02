@@ -78,6 +78,9 @@ export interface Usulan {
 
 export interface AgenTampil { id: string; agen: Agen | null; usulan: Usulan | null; skill: string; bawaan: boolean }
 
+/** Kelompok agen di Denah, diatur pengguna. Hanya tampilan; alur kerja tetap ditentukan graph. */
+export interface Ruangan { id: string; nama: string; agen: string[] }
+
 export interface Catatan {
   id: string;
   tanggal: string;
@@ -149,6 +152,7 @@ export type Model = "haiku" | "sonnet" | "opus";
 export interface Keadaan {
   agen: AgenTampil[];
   graph: GraphTampil[];
+  ruangan: Ruangan[];
   pekerjaan: PekerjaanTampil[];
   catatan: Catatan[];
   laranganKantor: string[];
@@ -156,6 +160,8 @@ export interface Keadaan {
   model: Model;
   /** Warna dasar tampilan, #rrggbb. */
   warna: string;
+  /** Kantor ini memakai kunci dari .env. */
+  berkunci: boolean;
 }
 
 export type Peristiwa =

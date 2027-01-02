@@ -7,8 +7,10 @@ import { tmpdir } from "node:os";
 import { basename, extname, join, normalize } from "node:path";
 import { promisify } from "node:util";
 import { periksa } from "../bersama/periksa.ts";
-import { jadiId, type Catatan, type Graph, type Keadaan, type Letak, type Model, type Peristiwa } from "../bersama/tipe.ts";
+import { NAMA_RUANGAN_MAKS, pindahkan } from "../bersama/ruangan.ts";
+import { jadiId, TOWER, type Catatan, type Graph, type Keadaan, type Letak, type Model, type Peristiwa } from "../bersama/tipe.ts";
 import * as agen from "./agen.ts";
+import { bacaKunci, pasangKunci } from "./kunci.ts";
 import * as pekerjaan from "./pekerjaan.ts";
 import * as simpanan from "./simpanan.ts";
 import { Tolak } from "./simpanan.ts";
@@ -17,6 +19,7 @@ const PORT = Number(process.env.PORT ?? 4700);
 const DEV = process.argv.includes("--dev");
 const AKAR = join(import.meta.dirname, "..");
 const DIST = join(AKAR, "dist");
+const kunci = pasangKunci(bacaKunci(join(AKAR, ".env")), PORT);
 const BATAS_UNGGAH = 25 * 1024 * 1024;
 const TERBACA = new Set([".txt", ".md", ".csv", ".tsv", ".json", ".yaml", ".yml", ".xml", ".html", ".log", ".sql", ".ts", ".tsx", ".js", ".jsx", ".py", ".php", ".cs", ".java", ".go", ".rb", ".css", ".pdf", ".png", ".jpg", ".jpeg", ".gif", ".webp"]);
 const DOKUMEN = new Set([".docx", ".doc", ".rtf", ".odt"]);
@@ -29,9 +32,10 @@ const berubah = () => siarkan({ jenis: "berubah" });
 
 function keadaan(): Keadaan {
   const { model, larangan, warna } = simpanan.setelan();
+  const semua = simpanan.semuaAgen();
   return {
-    agen: simpanan.semuaAgen(), graph: simpanan.semuaGraph(), pekerjaan: pekerjaan.tampil(), catatan: simpanan.catatan(),
-    laranganKantor: larangan, aturan: simpanan.aturan(), model, warna,
+    agen: semua, ruangan: simpanan.ruangan(semua), graph: simpanan.semuaGraph(), pekerjaan: pekerjaan.tampil(), catatan: simpanan.catatan(),
+    laranganKantor: larangan, aturan: simpanan.aturan(), model, warna, berkunci: kunci.aktif,
   };
 }
 
@@ -93,6 +97,40 @@ pasang("POST", "agen/:id/aktif", ({ id, isi }) => agen.aktifkan(id, !!isi.aktif)
 pasang("DELETE", "agen/:id/usulan", ({ id }) => agen.buangUsulan(id));
 pasang("DELETE", "agen/:id", ({ id }) => agen.hapus(id));
 
+function namaRuangan(x: unknown): string {
+  const nama = String(x ?? "").replace(/\s+/g, " ").trim();
+  if (!nama) throw new Tolak("Beri nama ruangan ini.");
+  if (nama.length > NAMA_RUANGAN_MAKS) throw new Tolak(`Nama ruangan paling panjang ${NAMA_RUANGAN_MAKS} huruf.`);
+  return nama;
+}
+function agenRuangan(x: unknown): string[] {
+  const ada = new Set(simpanan.semuaAgen().map((a) => a.id));
+  if (!Array.isArray(x) || x.some((a) => !ada.has(a))) throw new Tolak("Agen itu tidak ditemukan.");
+  if (x.includes(TOWER)) throw new Tolak("Archon punya tempat sendiri dan tidak bisa dipindahkan.");
+  return x;
+}
+function daftarRuangan(id: string) {
+  const r = simpanan.ruangan();
+  if (!r.some((x) => x.id === id)) throw new Tolak("Ruangan itu tidak ditemukan.");
+  return r;
+}
+pasang("POST", "ruangan", ({ isi }) => {
+  const r = simpanan.ruangan(), nama = namaRuangan(isi.nama), agen = agenRuangan(isi.agen ?? []), id = jadiId(nama, r.map((x) => x.id));
+  simpanan.simpanRuangan(pindahkan([...r, { id, nama, agen: [] }], agen, id));
+  return { id };
+});
+pasang("PUT", "ruangan/:id", ({ id, isi }) => {
+  let r = daftarRuangan(id);
+  if (isi.nama !== undefined) { const nama = namaRuangan(isi.nama); r = r.map((x) => x.id === id ? { ...x, nama } : x); }
+  if (isi.agen !== undefined) r = pindahkan(r.map((x) => x.id === id ? { ...x, agen: [] } : x), agenRuangan(isi.agen), id);
+  simpanan.simpanRuangan(r);
+});
+pasang("DELETE", "ruangan/:id", ({ id }) => simpanan.simpanRuangan(daftarRuangan(id).filter((x) => x.id !== id)));
+pasang("PUT", "agen/:id/ruangan", ({ id, isi }) => {
+  const agen = agenRuangan([id]), tujuan = isi.ruangan || null;
+  simpanan.simpanRuangan(pindahkan(tujuan ? daftarRuangan(tujuan) : simpanan.ruangan(), agen, tujuan));
+});
+
 pasang("POST", "graph", ({ isi }) => {
   const nama = String(isi.nama ?? "").trim();
   if (!nama) throw new Tolak("Beri nama graph ini.");
@@ -151,6 +189,19 @@ const server = createServer(async (req, res) => {
     const sah = [`localhost:${PORT}`, `127.0.0.1:${PORT}`];
     if (!sah.includes(req.headers.host ?? "") || (req.headers.origin && !sah.includes(req.headers.origin.replace(/^http:\/\//, "")))) return kirim(403, { galat: "Ditolak." });
 
+    if (url.pathname === "/api/kunci" && req.method === "POST") {
+      res.setHeader("set-cookie", kunci.masuk(JSON.parse((await badan(req)).toString() || "{}")?.kunci));
+      return kirim(200, {});
+    }
+    if (url.pathname.startsWith("/api/") && !kunci.sah(req.headers.cookie)) return kirim(401, { galat: "Kantor terkunci." });
+    if (url.pathname === "/api/kunci" && req.method === "DELETE") {
+      res.setHeader("set-cookie", kunci.keluar());
+      kirim(200, {});
+      // Semua halaman menyambung ulang, jadi tab lain di peramban ini ikut terkunci.
+      for (const r of pendengar) r.end();
+      return;
+    }
+
     if (url.pathname === "/api/peristiwa") {
       res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-cache" });
       res.write(": halo\n\n");
@@ -203,4 +254,7 @@ server.on("error", (e: NodeJS.ErrnoException) => {
   console.error(e.code === "EADDRINUSE" ? `Port ${PORT} sudah dipakai. Mungkin kantor sudah terbuka: http://localhost:${PORT}` : e);
   process.exit(1);
 });
-server.listen(PORT, "127.0.0.1", () => console.log(`Grapheio terbuka di http://localhost:${PORT}`));
+server.listen(PORT, "127.0.0.1", () => {
+  console.log(`Grapheio terbuka di http://localhost:${PORT}`);
+  if (!kunci.aktif) console.log("Kantor tidak dikunci. Isi GRAPHEIO_KUNCI di .env untuk menguncinya.");
+});
